@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кроссворд по Букварю — 1 класс</title>
+<style>
+:root{--pink:#f72585;--blue:#4cc9f0;--gold:#ffd166;--green:#06d6a0;--violet:#9b5de5;--ink:#293241;--gray:#8d99ae;--good:#caffbf;--bad:#ffccd5;--sel:#fff3b0;--card:rgba(255,255,255,.9);--shadow:0 18px 42px rgba(80,40,90,.16)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,"Helvetica Neue",sans-serif;font-size:18px;color:var(--ink);background:radial-gradient(circle at 12% 12%,rgba(255,209,102,.55),transparent 18%),radial-gradient(circle at 88% 18%,rgba(76,201,240,.45),transparent 20%),linear-gradient(135deg,#ffe1ef,#e9f9ff 55%,#fff8d6);overflow-x:hidden}
+body:before,body:after{content:"🌸 ✨ 📖 💕 ⭐";position:fixed;z-index:-1;font-size:34px;opacity:.28;left:3%;top:8%;animation:float 8s ease-in-out infinite}
+body:after{content:"🎀 🌷 ✨ 💫";left:auto;right:5%;top:75%;animation-delay:1.2s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+.wrap{max-width:1120px;margin:auto;padding:18px}.screen{display:none;animation:fade .35s ease}.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:3px solid #fff;border-radius:30px;padding:22px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+h1{margin:0 0 12px;text-align:center;font-size:34px;color:var(--pink)}h2{margin:0 0 12px;font-size:28px;color:var(--violet)}h3{margin:0 0 10px;font-size:22px;color:var(--pink)}
+.lead{max-width:850px;margin:0 auto 18px;text-align:center;line-height:1.55;font-size:20px}
+.btn{min-height:46px;border:0;border-radius:18px;padding:12px 18px;font-size:18px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(180deg,var(--pink),#c9186c);box-shadow:0 7px 0 rgba(170,20,90,.24);transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}.btn:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(170,20,90,.24)}
+.btn.green{background:linear-gradient(180deg,var(--green),#05a77d)}.btn.blue{background:linear-gradient(180deg,var(--blue),#229ac0)}.btn.gold{background:linear-gradient(180deg,var(--gold),#f3a620);color:#493200}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.game{display:grid;grid-template-columns:minmax(310px,1fr) 380px;gap:18px;align-items:start}.cross-holder{overflow:auto}
+.score{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.pill{background:#fff;border:3px solid #fff0a8;border-radius:999px;padding:10px 14px;font-weight:900;box-shadow:0 8px 18px rgba(80,40,90,.1)}
+.crossword{display:grid;gap:4px;justify-content:center;margin:8px auto;padding:12px;border-radius:22px;background:rgba(255,255,255,.62);min-width:max-content}
+.cell{width:52px;height:52px;border-radius:14px;position:relative;background:#fff;border:3px solid #ccd8ea;display:flex;align-items:center;justify-content:center;transition:.16s}
+.block{background:var(--gray);border-color:var(--gray);opacity:.85}.num{position:absolute;top:2px;left:6px;font-size:12px;font-weight:900;color:#617086}
+.cell input{width:100%;height:100%;border:0;background:transparent;text-align:center;font-size:30px;font-weight:900;text-transform:uppercase;color:#18233a;outline:none;padding-top:7px}
+.cell.selected{background:var(--sel);border-color:#ffb703;transform:scale(1.04)}.cell.good{background:var(--good);border-color:#05a77d;animation:bounce .35s}.cell.bad{background:var(--bad);border-color:#ef476f;animation:shake .32s}.cell.revealed{background:#e9f8ff;border-color:var(--blue)}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.status{padding:14px;border-radius:20px;background:#fff;box-shadow:var(--shadow);margin-bottom:14px;line-height:1.45;font-weight:800}
+.clues{display:grid;gap:14px}.clue-box{background:#fff;border-radius:24px;padding:14px;box-shadow:var(--shadow)}
+.clue{width:100%;min-height:46px;border:0;border-radius:16px;margin:7px 0;padding:10px 12px;background:#f7f9ff;color:var(--ink);text-align:left;font-size:17px;cursor:pointer;transition:.2s}
+.clue:hover,.clue.active{background:#fff0a8;transform:translateX(4px)}.clue.done{background:#d8faed}
+.answers{display:none;margin-top:14px;background:#fff;border-radius:24px;padding:14px;box-shadow:var(--shadow);line-height:1.55}.answers.show{display:block;animation:fade .25s}.answers ul{margin:8px 0 0;padding-left:24px}
+.result{text-align:center;font-size:22px;line-height:1.6}.big{font-size:34px;color:var(--pink);font-weight:900;animation:bounce 1s infinite}.sound{position:fixed;z-index:5;top:12px;right:12px;width:52px;height:52px;border-radius:50%;padding:0}.note{font-size:16px;opacity:.84;line-height:1.45;text-align:center}
+@media(max-width:900px){.game{grid-template-columns:1fr}}@media(max-width:520px){body{font-size:16px}.wrap{padding:10px}h1{font-size:28px}.lead{font-size:18px}.card{padding:15px;border-radius:24px}.cell{width:43px;height:43px;border-radius:11px}.cell input{font-size:25px}}
+</style>
+</head>
+<body>
+<button class="btn blue sound" id="soundBtn" title="Звук">🔊</button>
+<div class="wrap">
+<section id="start" class="screen active"><div class="card">
+<h1>🌷 Кроссворд по Букварю</h1>
+<p class="lead">Первые слова для чтения: <b>Маша, мама, маму, Машу, ам, ум, ушу</b>.<br>Нажми подсказку, впиши буквы и проверь себя.</p>
+<div class="actions"><button class="btn green" id="startBtn">Начать игру ✨</button></div>
+<p class="note">Крупные клетки, мягкие подсказки и автопереход после каждой буквы.</p>
+</div></section>
+
+<section id="game" class="screen">
+<div class="game">
+<div class="card cross-holder">
+<h2>📖 Впиши слова</h2>
+<div class="score"><div class="pill">✅ Слов угадано: <span id="doneCount">0</span> из 7</div><div class="pill">💡 Подсказок: <span id="hintCount">0</span></div></div>
+<div id="crossword" class="crossword"></div>
+<div class="actions">
+<button class="btn gold" id="hintBtn">Подсказка: первая буква</button>
+<button class="btn green" id="checkBtn">Проверить</button>
+<button class="btn blue" id="answersBtn">Показать правильные ответы</button>
+<button class="btn" id="restartBtn">Начать заново</button>
+</div>
+<div id="answers" class="answers">
+<h3>✅ Правильные ответы</h3>
+<ul>
+<li><b>МАША</b> — имя девочки.</li>
+<li><b>МАМА</b> — родной и любимый человек.</li>
+<li><b>МАМУ</b> — кого люблю? Люблю маму.</li>
+<li><b>МАШУ</b> — кого позвали? Позвали Машу.</li>
+<li><b>АМ</b> — короткое слово-звук: «ам!»</li>
+<li><b>УМ</b> — помогает думать и учиться.</li>
+<li><b>УШУ</b> — учебное сочетание букв для чтения: у-шу.</li>
+</ul>
+</div>
+</div>
+<div>
+<div class="status" id="status">Выбери подсказку или клетку. Пиши по одной русской букве.</div>
+<div class="clues">
+<div class="clue-box"><h3>➡️ По горизонтали</h3><div id="across"></div></div>
+<div class="clue-box"><h3>⬇️ По вертикали</h3><div id="down"></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="finish" class="screen"><div class="card result">
+<div class="big">🎉 Кроссворд разгадан!</div>
+<p>Слов угадано: <b><span id="finalDone"></span> из 7</b></p>
+<p>Использовано подсказок: <b><span id="finalHints"></span></b></p>
+<p id="markText"></p>
+<div class="actions"><button class="btn green" id="newBtn">Новая игра 🌸</button></div>
+</div></section>
+</div>
+
+<script>
+"use strict";
+const ROWS=7,COLS=8;
+const WORDS=[
+{id:1,word:"МАМА",row:0,col:2,dir:"across",clue:"Родной и любимый человек."},
+{id:2,word:"МАША",row:0,col:2,dir:"down",clue:"Имя девочки. Начинается с буквы М."},
+{id:3,word:"МАМУ",row:0,col:4,dir:"down",clue:"Кого я люблю? Я люблю ..."},
+{id:4,word:"МАШУ",row:2,col:4,dir:"across",clue:"Кого позвали? Позвали ..."},
+{id:5,word:"АМ",row:0,col:3,dir:"down",clue:"Короткое слово-звук: «...!»"},
+{id:6,word:"УМ",row:3,col:4,dir:"across",clue:"Он помогает думать и учиться."},
+{id:7,word:"УШУ",row:2,col:7,dir:"down",clue:"Прочитай по слогам: у-шу."}
+];
+let selected=WORDS[0],hints=0,soundOn=true,audioCtx=null,programFocus=false;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function gridData(){const g=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>null));WORDS.forEach(w=>{for(let i=0;i<w.word.length;i++){const r=w.row+(w.dir==="down"?i:0),c=w.col+(w.dir==="across"?i:0);if(!g[r][c])g[r][c]={letter:w.word[i],starts:[],words:[]};g[r][c].words.push(w.id);if(i===0)g[r][c].starts.push(w.id)}});return g}
+function build(){hints=0;$("hintCount").textContent=hints;$("doneCount").textContent=0;$("answers").classList.remove("show");$("answersBtn").textContent="Показать правильные ответы";buildGrid();buildClues();selectWord(1);$("status").textContent="Выбери подсказку или клетку. Пиши по одной русской букве."}
+function buildGrid(){const g=gridData(),box=$("crossword");box.innerHTML="";box.style.gridTemplateColumns=`repeat(${COLS},52px)`;for(let r=0;r<ROWS;r++){for(let c=0;c<COLS;c++){const cell=document.createElement("div");cell.className="cell"+(g[r][c]?"":" block");cell.dataset.r=r;cell.dataset.c=c;if(g[r][c]){cell.onclick=()=>selectByCell(r,c);if(g[r][c].starts.length){const n=document.createElement("span");n.className="num";n.textContent=g[r][c].starts.join(",");cell.appendChild(n)}const inp=document.createElement("input");inp.maxLength=1;inp.autocomplete="off";inp.inputMode="text";inp.dataset.answer=g[r][c].letter;inp.addEventListener("input",onInput);inp.addEventListener("keydown",onKeyDown);cell.appendChild(inp)}box.appendChild(cell)}}}
+function buildClues(){$("across").innerHTML="";$("down").innerHTML="";WORDS.forEach(w=>{const b=document.createElement("button");b.className="clue";b.dataset.id=w.id;b.innerHTML=`<b>${w.id}. ${w.word.length} ${w.word.length===2?"буквы":"буквы"}.</b> ${w.clue}`;b.onclick=()=>selectWord(w.id);(w.dir==="across"?$("across"):$("down")).appendChild(b)})}
+function cellsOf(w){return[...w.word].map((_,i)=>({r:w.row+(w.dir==="down"?i:0),c:w.col+(w.dir==="across"?i:0)}))}
+function inputAt(r,c){const cell=document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);return cell?cell.querySelector("input"):null}
+function selectWord(id){selected=WORDS.find(w=>w.id==id)||WORDS[0];document.querySelectorAll(".cell").forEach(c=>c.classList.remove("selected"));document.querySelectorAll(".clue").forEach(c=>c.classList.toggle("active",c.dataset.id==id));cellsOf(selected).forEach(p=>{const cell=document.querySelector(`.cell[data-r="${p.r}"][data-c="${p.c}"]`);if(cell)cell.classList.add("selected")});const first=cellsOf(selected).map(p=>inputAt(p.r,p.c)).find(i=>i&&!i.value)||inputAt(selected.row,selected.col);if(first){programFocus=true;first.focus();setTimeout(()=>programFocus=false,0)}$("status").innerHTML=`Выбрано слово №${selected.id}. Подсказка: <b>${selected.clue}</b>`}
+function selectByCell(r,c){const list=WORDS.filter(w=>cellsOf(w).some(p=>p.r===r&&p.c===c));if(list.length){const preferred=list.find(w=>w.id===selected.id)||list[0];selectWord(preferred.id);const inp=inputAt(r,c);if(inp)inp.focus()}}
+function onInput(e){let v=e.target.value.toUpperCase().replace(/[^А-ЯЁ]/g,"");e.target.value=v.slice(-1);e.target.parentElement.classList.remove("good","bad","revealed");if(e.target.value){setTimeout(moveNext,20)}}
+function onKeyDown(e){if(e.key==="Backspace"&&!e.target.value){movePrev()}else if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();moveNext()}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();movePrev()}}
+function moveNext(){const cs=cellsOf(selected),a=document.activeElement;if(!a||!a.parentElement)return;const r=+a.parentElement.dataset.r,c=+a.parentElement.dataset.c,idx=cs.findIndex(p=>p.r===r&&p.c===c);if(idx>=0&&idx<cs.length-1){const n=inputAt(cs[idx+1].r,cs[idx+1].c);if(n)n.focus()}else{const ni=(WORDS.findIndex(w=>w.id===selected.id)+1)%WORDS.length;selectWord(WORDS[ni].id)}}
+function movePrev(){const cs=cellsOf(selected),a=document.activeElement;if(!a||!a.parentElement)return;const r=+a.parentElement.dataset.r,c=+a.parentElement.dataset.c,idx=cs.findIndex(p=>p.r===r&&p.c===c);if(idx>0){const p=inputAt(cs[idx-1].r,cs[idx-1].c);if(p)p.focus()}}
+function hint(){const first=inputAt(selected.row,selected.col);if(first&&!first.value){first.value=selected.word[0];first.parentElement.classList.add("revealed");hints++;$("hintCount").textContent=hints;$("status").textContent="Подсказка открыла первую букву выбранного слова.";play(540,.09);setTimeout(moveNext,60)}else{$("status").textContent="Первая буква уже открыта. Выбери другое слово."}}
+function check(){let correct=0;document.querySelectorAll(".cell").forEach(c=>c.classList.remove("good","bad"));WORDS.forEach(w=>{let ok=true;cellsOf(w).forEach((p,i)=>{const inp=inputAt(p.r,p.c);if(!inp||inp.value.toUpperCase()!==w.word[i])ok=false});cellsOf(w).forEach(p=>{const inp=inputAt(p.r,p.c);if(inp)inp.parentElement.classList.add(ok?"good":(inp.value?"bad":""))});const clue=document.querySelector(`.clue[data-id="${w.id}"]`);if(clue)clue.classList.toggle("done",ok);if(ok)correct++});$("doneCount").textContent=correct;if(correct===WORDS.length){playWin();$("finalDone").textContent=correct;$("finalHints").textContent=hints;$("markText").textContent=hints===0?"Прекрасно! Всё решено без подсказок!":"Молодец! Подсказки помогли учиться.";setTimeout(()=>show("finish"),700)}else{play(180,.12);$("status").innerHTML=`Проверили: правильно <b>${correct} из ${WORDS.length}</b>. Красные клеточки исправь. Пустые клеточки допиши.`}}
+function toggleAnswers(){const box=$("answers");box.classList.toggle("show");const open=box.classList.contains("show");$("answersBtn").textContent=open?"Скрыть правильные ответы":"Показать правильные ответы";if(open){WORDS.forEach(w=>cellsOf(w).forEach((p,i)=>{const inp=inputAt(p.r,p.c);if(inp&&!inp.value){inp.placeholder=w.word[i];inp.parentElement.classList.add("revealed")}}));$("status").textContent="Правильные ответы открыты. Можно сверить буквы и исправить ошибки."}}
+function restart(){show("start")}
+function play(freq=440,duration=.1){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
+function playWin(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>play(f,.16),i*130))}
+$("startBtn").onclick=()=>{show("game");build()};$("hintBtn").onclick=hint;$("checkBtn").onclick=check;$("answersBtn").onclick=toggleAnswers;$("restartBtn").onclick=restart;$("newBtn").onclick=restart;$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇"};
+</script>
+</body>
+</html>

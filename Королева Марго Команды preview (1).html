@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Королева Марго — Правда или Ложь</title>
+  <style>
+    :root {
+      --pink: #f72585;
+      --blue: #4cc9f0;
+      --yellow: #ffd166;
+      --green: #06d6a0;
+      --red: #ef4444;
+      --team-blue: #3B82F6;
+      --team-red: #EF4444;
+      --dark: #253047;
+      --white: #ffffff;
+      --soft: rgba(255,255,255,.72);
+      --shadow: 0 18px 45px rgba(31, 41, 55, .16);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      font-size: 18px;
+      color: var(--dark);
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255,209,102,.65) 0 72px, transparent 73px),
+        radial-gradient(circle at 88% 12%, rgba(6,214,160,.38) 0 58px, transparent 59px),
+        radial-gradient(circle at 16% 80%, rgba(76,201,240,.42) 0 96px, transparent 97px),
+        radial-gradient(circle at 90% 84%, rgba(247,37,133,.28) 0 82px, transparent 83px),
+        linear-gradient(135deg, #ffe0ef 0%, #edf9ff 48%, #fff4cc 100%);
+      overflow-x: hidden;
+    }
+
+    body::before, body::after {
+      content: "✨  ⚜️  ⭐  🎀  ✨  🫧  ⭐  ⚜️";
+      position: fixed;
+      width: 120%;
+      left: -10%;
+      color: rgba(247, 37, 133, .22);
+      font-size: 34px;
+      letter-spacing: 28px;
+      pointer-events: none;
+      user-select: none;
+      animation: floatRow 12s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    body::before { top: 22px; }
+    body::after { bottom: 18px; animation-delay: -6s; color: rgba(76,201,240,.25); }
+
+    @keyframes floatRow {
+      0%, 100% { transform: translateX(0) translateY(0); }
+      50% { transform: translateX(18px) translateY(10px); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 24px 0 34px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      color: var(--pink);
+      text-shadow: 0 2px 0 rgba(255,255,255,.7);
+      font-size: clamp(19px, 3vw, 28px);
+    }
+
+    .sound-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255,255,255,.82);
+      box-shadow: 0 10px 24px rgba(0,0,0,.12);
+      cursor: pointer;
+      font-size: 23px;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .sound-btn:hover { transform: translateY(-2px) scale(1.04); background: #fff; }
+    .sound-btn:active { transform: scale(.95); }
+
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeSlide .42s ease forwards;
+    }
+
+    @keyframes fadeSlide {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: rgba(255,255,255,.82);
+      border: 3px solid rgba(255,255,255,.92);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 4vw, 34px);
+      backdrop-filter: blur(10px);
+    }
+
+    h1, h2, h3 { margin: 0; line-height: 1.15; }
+    h1 { font-size: clamp(30px, 5vw, 52px); color: var(--pink); }
+    h2 { font-size: clamp(25px, 4vw, 38px); color: #4361ee; }
+    h3 { font-size: clamp(21px, 3vw, 28px); }
+
+    .subtitle {
+      margin: 14px 0 0;
+      font-size: clamp(18px, 2.5vw, 23px);
+      line-height: 1.55;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .badge {
+      background: #fff;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0,0,0,.09);
+    }
+
+    .team-form {
+      background: linear-gradient(135deg, rgba(76,201,240,.22), rgba(247,37,133,.16));
+      border-radius: 26px;
+      padding: 18px;
+      border: 2px dashed rgba(67,97,238,.38);
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 8px;
+      font-weight: 900;
+    }
+
+    input {
+      width: 100%;
+      min-height: 52px;
+      border: 3px solid rgba(76,201,240,.55);
+      border-radius: 18px;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 800;
+      color: var(--dark);
+      outline: none;
+      background: rgba(255,255,255,.92);
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 5px rgba(247,37,133,.13);
+      transform: translateY(-1px);
+    }
+
+    .btn {
+      min-height: 52px;
+      border: 0;
+      border-radius: 18px;
+      padding: 13px 18px;
+      font: inherit;
+      font-size: 19px;
+      font-weight: 1000;
+      cursor: pointer;
+      box-shadow: 0 9px 0 rgba(0,0,0,.15), 0 16px 26px rgba(0,0,0,.12);
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease, opacity .16s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.03); }
+    .btn:active { transform: translateY(5px); box-shadow: 0 4px 0 rgba(0,0,0,.16), 0 9px 14px rgba(0,0,0,.12); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .primary-btn {
+      margin-top: 18px;
+      width: 100%;
+      background: linear-gradient(135deg, var(--pink), #ff7ab8);
+      color: white;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+    }
+
+    .scoreboard {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .team-box {
+      border-radius: 24px;
+      padding: 16px;
+      background: rgba(255,255,255,.74);
+      border: 4px solid transparent;
+      box-shadow: 0 10px 25px rgba(0,0,0,.1);
+      transition: transform .25s ease, background .25s ease, border-color .25s ease;
+    }
+
+    .team-box.active { transform: scale(1.035); animation: pulseSoft 1.4s ease-in-out infinite; }
+    .team-box.team0.active { border-color: var(--team-blue); background: rgba(59,130,246,.16); }
+    .team-box.team1.active { border-color: var(--team-red); background: rgba(239,68,68,.16); }
+
+    @keyframes pulseSoft {
+      0%,100% { box-shadow: 0 10px 25px rgba(0,0,0,.1); }
+      50% { box-shadow: 0 14px 34px rgba(0,0,0,.18); }
+    }
+
+    .team-name {
+      font-size: 22px;
+      font-weight: 1000;
+      overflow-wrap: anywhere;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      color: white;
+      font-weight: 1000;
+      font-size: 20px;
+    }
+
+    .team0 .score-pill { background: var(--team-blue); }
+    .team1 .score-pill { background: var(--team-red); }
+
+    .turn-card {
+      text-align: center;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255,209,102,.42), rgba(255,255,255,.68));
+      padding: 15px;
+      font-weight: 1000;
+      font-size: 21px;
+    }
+
+    .progress-wrap {
+      margin: 0 0 16px;
+      background: rgba(255,255,255,.65);
+      border-radius: 999px;
+      height: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,.9);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--blue), var(--pink));
+      border-radius: inherit;
+      transition: width .55s ease;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-weight: 900;
+    }
+
+    .question-card {
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background .25s ease, border-color .25s ease, transform .25s ease;
+    }
+
+    .question-card.correct {
+      background: rgba(6,214,160,.18);
+      border-color: rgba(6,214,160,.75);
+      animation: bounce .58s ease;
+    }
+
+    .question-card.wrong {
+      background: rgba(239,68,68,.16);
+      border-color: rgba(239,68,68,.72);
+      animation: shake .45s ease;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.035); }
+      65% { transform: scale(.99); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .statement {
+      font-size: clamp(24px, 4vw, 38px);
+      line-height: 1.25;
+      font-weight: 1000;
+      text-align: center;
+      margin: 18px 0 24px;
+    }
+
+    .answer-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .answer-btn {
+      min-height: 88px;
+      font-size: clamp(22px, 4vw, 32px);
+      color: #fff;
+      border-radius: 24px;
+    }
+
+    .true-btn { background: linear-gradient(135deg, var(--green), #16e4b2); }
+    .false-btn { background: linear-gradient(135deg, var(--red), #ff7a7a); }
+
+    .feedback {
+      display: none;
+      margin-top: 18px;
+      border-radius: 22px;
+      padding: 17px;
+      background: rgba(255,255,255,.78);
+      border: 2px solid rgba(255,255,255,.95);
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .feedback.show { display: block; animation: fadeSlide .36s ease forwards; }
+    .feedback-title { font-size: 24px; font-weight: 1000; margin-bottom: 6px; }
+
+    .next-btn {
+      margin-top: 16px;
+      background: linear-gradient(135deg, var(--yellow), #ffe38d);
+      color: #6d4300;
+      width: 100%;
+    }
+
+    .leaderboard {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 12px;
+      margin-top: 18px;
+    }
+
+    .leaderboard th {
+      text-align: left;
+      font-size: 17px;
+      color: #596579;
+      padding: 0 12px;
+    }
+
+    .leaderboard td {
+      background: rgba(255,255,255,.84);
+      padding: 16px 12px;
+      font-weight: 900;
+    }
+
+    .leaderboard tr td:first-child { border-radius: 18px 0 0 18px; }
+    .leaderboard tr td:last-child { border-radius: 0 18px 18px 0; }
+    .leaderboard .winner-row td { background: rgba(255,209,102,.48); }
+
+    .winner-banner {
+      margin: 18px 0 8px;
+      border-radius: 26px;
+      padding: 18px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(255,209,102,.8), rgba(247,37,133,.24));
+      border: 3px solid rgba(255,255,255,.88);
+      animation: winnerPop 1.2s ease-in-out infinite;
+    }
+
+    @keyframes winnerPop {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .confetti span {
+      position: absolute;
+      top: -30px;
+      font-size: 24px;
+      animation: fall 3.2s linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(calc(100vh + 70px)) rotate(680deg); opacity: .1; }
+    }
+
+    .note {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(76,201,240,.13);
+      line-height: 1.5;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 850px) {
+      .hero-grid, .game-layout { grid-template-columns: 1fr; }
+      .scoreboard { grid-template-columns: 1fr 1fr; }
+      .turn-card { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 520px) {
+      body { font-size: 16px; }
+      .app { width: min(100% - 18px, 1120px); padding-top: 12px; }
+      .brand { font-size: 18px; }
+      .topbar { align-items: flex-start; }
+      .scoreboard { grid-template-columns: 1fr; }
+      .answer-buttons { grid-template-columns: 1fr; }
+      .answer-btn { min-height: 74px; }
+      .question-card { min-height: 0; }
+      .leaderboard { font-size: 15px; }
+      .leaderboard th:nth-child(4), .leaderboard td:nth-child(4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">⚜️ Королева Марго: Правда или Ложь</div>
+      <button class="sound-btn" id="soundBtn" aria-label="Включить или выключить звук" title="Звук">🔊</button>
+    </header>
+
+    <section class="screen active" id="startScreen">
+      <div class="card hero-grid">
+        <div>
+          <h1>Тайны французского двора 👑</h1>
+          <p class="subtitle">
+            Командная игра по роману Александра Дюма «Королева Марго» и истории Франции XVI века.
+            Отвечайте по очереди: <b>правда</b> или <b>ложь</b>. За верный ответ команда получает очко!
+          </p>
+          <div class="badge-row">
+            <span class="badge">📚 История</span>
+            <span class="badge">🎓 6 класс</span>
+            <span class="badge">⚔️ Католики и гугеноты</span>
+            <span class="badge">🕯️ Варфоломеевская ночь</span>
+          </div>
+          <div class="note">
+            Игра идёт в медленном темпе: после ответа появляется объяснение, а переход к следующему утверждению происходит только по кнопке.
+          </div>
+        </div>
+        <div class="team-form">
+          <h2>Названия команд</h2>
+          <label for="teamOne">🔵 Команда 1</label>
+          <input id="teamOne" value="Команда 1" maxlength="24" />
+          <label for="teamTwo">🔴 Команда 2</label>
+          <input id="teamTwo" value="Команда 2" maxlength="24" />
+          <button class="btn primary-btn" id="startBtn">Начать игру ✨</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="gameScreen">
+      <div class="game-layout">
+        <aside class="scoreboard" id="scoreboard"></aside>
+        <section>
+          <div class="card question-card" id="questionCard">
+            <div>
+              <div class="question-meta">
+                <span id="questionCounter">Утверждение 1 из 18</span>
+                <span id="correctCounter">Правильных ответов всего: 0</span>
+              </div>
+              <div class="progress-wrap" aria-label="Прогресс игры">
+                <div class="progress-bar" id="progressBar"></div>
+              </div>
+              <div class="statement" id="statementText"></div>
+            </div>
+
+            <div>
+              <div class="answer-buttons" id="answerButtons">
+                <button class="btn answer-btn true-btn" id="trueBtn">✅ ПРАВДА</button>
+                <button class="btn answer-btn false-btn" id="falseBtn">❌ ЛОЖЬ</button>
+              </div>
+              <div class="feedback" id="feedbackBox">
+                <div class="feedback-title" id="feedbackTitle"></div>
+                <div id="feedbackText"></div>
+                <button class="btn next-btn" id="nextBtn">Следующее утверждение ➜</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="resultScreen">
+      <div class="card">
+        <h1>Финал викторины 🎉</h1>
+        <div class="winner-banner" id="winnerBanner"></div>
+        <table class="leaderboard" aria-label="Таблица лидеров">
+          <thead>
+            <tr>
+              <th>Место</th>
+              <th>Команда</th>
+              <th>Очки</th>
+              <th>Верных ответов</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+        <div class="note" id="finalComment"></div>
+        <button class="btn primary-btn" id="restartBtn">Новая игра 🔄</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const questions = [
+      {
+        text: "Екатерина Медичи была мамой французского короля Карла IX.",
+        answer: true,
+        explanation: "Екатерина Медичи действительно была матерью короля Карла IX. Она была одной из самых влиятельных фигур Франции XVI века."
+      },
+      {
+        text: "Карл IX был сыном Генриха Наваррского.",
+        answer: false,
+        explanation: "Карл IX был сыном Екатерины Медичи и Генриха II Французского. Генрих Наваррский был другим историческим деятелем."
+      },
+      {
+        text: "Генрих Наваррский позже стал королём Франции.",
+        answer: true,
+        explanation: "Генрих Наваррский стал королём Франции под именем Генрих IV. С ним связывают знаменитую фразу: «Париж стоит мессы»."
+      },
+      {
+        text: "Варфоломеевская ночь была мирным праздником.",
+        answer: false,
+        explanation: "Это не праздник, а трагическое массовое убийство гугенотов в 1572 году. Оно стало одним из самых страшных событий религиозных войн во Франции."
+      },
+      {
+        text: "Гугеноты — это французские протестанты.",
+        answer: true,
+        explanation: "Во Франции протестантов называли гугенотами. Они часто конфликтовали с католиками из-за религиозных и политических причин."
+      },
+      {
+        text: "Католики и гугеноты всегда дружили.",
+        answer: false,
+        explanation: "Между католиками и гугенотами во Франции шли жестокие религиозные войны. Иногда были попытки примирения, но мир был очень хрупким."
+      },
+      {
+        text: "Маргарита Валуа была сестрой Карла IX.",
+        answer: true,
+        explanation: "Маргарита Валуа, которую часто называют Королевой Марго, была дочерью Екатерины Медичи. Она действительно была сестрой Карла IX."
+      },
+      {
+        text: "Маргарита Валуа вышла замуж за Генриха Наваррского.",
+        answer: true,
+        explanation: "Маргарита Валуа вышла замуж за Генриха Наваррского. Этот брак должен был примирить католиков и протестантов."
+      },
+      {
+        text: "Этот брак сразу принёс мир Франции.",
+        answer: false,
+        explanation: "Брак должен был стать шагом к миру, но этого не произошло. Вскоре после свадьбы случилась Варфоломеевская ночь."
+      },
+      {
+        text: "Александр Дюма написал роман «Королева Марго».",
+        answer: true,
+        explanation: "Александр Дюма написал исторический роман «Королева Марго». В нём реальные события соединяются с ярким приключенческим сюжетом."
+      },
+      {
+        text: "Ла Моль — реальный исторический персонаж.",
+        answer: true,
+        explanation: "Жозеф Бонифас де Ла Моль действительно существовал. У Дюма этот образ стал частью драматической истории романа."
+      },
+      {
+        text: "Коконнас тоже исторический персонаж.",
+        answer: true,
+        explanation: "Аннибаль де Коконнас — реальная историческая личность. В романе Дюма он становится заметным персонажем."
+      },
+      {
+        text: "Ла Моль и Коконнас были друзьями в истории Дюма.",
+        answer: true,
+        explanation: "У Дюма Ла Моль и Коконнас становятся ярким дружеским дуэтом. Их линия помогает показать эпоху через живые человеческие отношения."
+      },
+      {
+        text: "Екатерина Медичи интересовалась ядами и тайными интригами.",
+        answer: true,
+        explanation: "Историки спорят о деталях, но в культуре и у Дюма Екатерина Медичи часто изображается как мастер политических интриг. Поэтому это утверждение верно как часть её исторической репутации и литературного образа."
+      },
+      {
+        text: "Генрих Наваррский был гугенотом.",
+        answer: true,
+        explanation: "Генрих Наваррский был связан с гугенотами. Именно поэтому его брак с Маргаритой Валуа имел такое важное политическое значение."
+      },
+      {
+        text: "Карл IX был королём Англии.",
+        answer: false,
+        explanation: "Карл IX был королём Франции, а не Англии. Он правил в сложную эпоху религиозных конфликтов."
+      },
+      {
+        text: "Варфоломеевская ночь началась вскоре после свадьбы Генриха Наваррского и Маргариты.",
+        answer: true,
+        explanation: "Свадьба Генриха Наваррского и Маргариты Валуа состоялась в августе 1572 года. Вскоре после неё произошло массовое убийство гугенотов."
+      },
+      {
+        text: "Главная идея истории — религиозная ненависть может разрушить страну.",
+        answer: true,
+        explanation: "Это один из главных исторических уроков этой эпохи. Нетерпимость и борьба за власть могут привести к трагедиям для целой страны."
+      }
+    ];
+
+    const els = {
+      startScreen: document.getElementById("startScreen"),
+      gameScreen: document.getElementById("gameScreen"),
+      resultScreen: document.getElementById("resultScreen"),
+      teamOne: document.getElementById("teamOne"),
+      teamTwo: document.getElementById("teamTwo"),
+      startBtn: document.getElementById("startBtn"),
+      restartBtn: document.getElementById("restartBtn"),
+      scoreboard: document.getElementById("scoreboard"),
+      questionCard: document.getElementById("questionCard"),
+      questionCounter: document.getElementById("questionCounter"),
+      correctCounter: document.getElementById("correctCounter"),
+      progressBar: document.getElementById("progressBar"),
+      statementText: document.getElementById("statementText"),
+      trueBtn: document.getElementById("trueBtn"),
+      falseBtn: document.getElementById("falseBtn"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackText: document.getElementById("feedbackText"),
+      nextBtn: document.getElementById("nextBtn"),
+      leaderboardBody: document.getElementById("leaderboardBody"),
+      winnerBanner: document.getElementById("winnerBanner"),
+      finalComment: document.getElementById("finalComment"),
+      soundBtn: document.getElementById("soundBtn"),
+      confetti: document.getElementById("confetti")
+    };
+
+    let currentIndex = 0;
+    let activeTeam = 0;
+    let totalCorrect = 0;
+    let soundOn = true;
+    let answered = false;
+    let audioCtx = null;
+    let teams = [];
+
+    function showScreen(screen) {
+      [els.startScreen, els.gameScreen, els.resultScreen].forEach(el => el.classList.remove("active"));
+      screen.classList.add("active");
+    }
+
+    function cleanName(value, fallback) {
+      const trimmed = String(value || "").trim();
+      return trimmed || fallback;
+    }
+
+    function startGame() {
+      teams = [
+        { name: cleanName(els.teamOne.value, "Команда 1"), score: 0, attempts: 0, correct: 0, colorClass: "team0" },
+        { name: cleanName(els.teamTwo.value, "Команда 2"), score: 0, attempts: 0, correct: 0, colorClass: "team1" }
+      ];
+      currentIndex = 0;
+      activeTeam = 0;
+      totalCorrect = 0;
+      answered = false;
+      showScreen(els.gameScreen);
+      renderQuestion();
+    }
+
+    function renderScoreboard() {
+      els.scoreboard.innerHTML = "";
+      teams.forEach((team, index) => {
+        const box = document.createElement("div");
+        box.className = `team-box ${team.colorClass} ${index === activeTeam ? "active" : ""}`;
+        box.innerHTML = `
+          <div class="team-name">${escapeHtml(team.name)}</div>
+          <div class="score-pill">⭐ ${team.score} очк.</div>
+          <div style="margin-top:8px;font-weight:800;">Верно: ${team.correct} из ${team.attempts}</div>
+        `;
+        els.scoreboard.appendChild(box);
+      });
+      const turn = document.createElement("div");
+      turn.className = "turn-card";
+      turn.innerHTML = `Сейчас отвечает:<br>✨ ${escapeHtml(teams[activeTeam].name)} ✨`;
+      els.scoreboard.appendChild(turn);
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = questions[currentIndex];
+      els.questionCard.classList.remove("correct", "wrong");
+      els.feedbackBox.classList.remove("show");
+      els.trueBtn.disabled = false;
+      els.falseBtn.disabled = false;
+      els.nextBtn.textContent = currentIndex === questions.length - 1 ? "Показать итоги 🏆" : "Следующее утверждение ➜";
+      els.questionCounter.textContent = `Утверждение ${currentIndex + 1} из ${questions.length}`;
+      els.correctCounter.textContent = `Правильных ответов всего: ${totalCorrect}`;
+      els.progressBar.style.width = `${(currentIndex / questions.length) * 100}%`;
+      els.statementText.textContent = q.text;
+      renderScoreboard();
+    }
+
+    function answerQuestion(value) {
+      if (answered) return;
+      answered = true;
+      const q = questions[currentIndex];
+      const isCorrect = value === q.answer;
+      const team = teams[activeTeam];
+      team.attempts += 1;
+      if (isCorrect) {
+        team.score += 1;
+        team.correct += 1;
+        totalCorrect += 1;
+        els.questionCard.classList.add("correct");
+        els.feedbackTitle.textContent = "Верно! 🌟";
+        playCorrect();
+      } else {
+        els.questionCard.classList.add("wrong");
+        els.feedbackTitle.textContent = "Почти! Разберёмся вместе 🧐";
+        playWrong();
+      }
+      els.trueBtn.disabled = true;
+      els.falseBtn.disabled = true;
+      const truthText = q.answer ? "Правильный ответ: ПРАВДА." : "Правильный ответ: ЛОЖЬ.";
+      els.feedbackText.innerHTML = `<b>${truthText}</b><br>${escapeHtml(q.explanation)}`;
+      els.feedbackBox.classList.add("show");
+      els.correctCounter.textContent = `Правильных ответов всего: ${totalCorrect}`;
+      renderScoreboard();
+    }
+
+    function nextQuestion() {
+      activeTeam = (activeTeam + 1) % teams.length;
+      if (currentIndex >= questions.length - 1) {
+        els.progressBar.style.width = "100%";
+        finishGame();
+        return;
+      }
+      currentIndex += 1;
+      renderQuestion();
+    }
+
+    function finishGame() {
+      showScreen(els.resultScreen);
+      playFanfare();
+      launchConfetti();
+      const ranked = teams.map((team, index) => ({ ...team, originalIndex: index }))
+        .sort((a, b) => b.score - a.score || b.correct - a.correct || a.originalIndex - b.originalIndex);
+      const topScore = ranked[0].score;
+      const winners = ranked.filter(t => t.score === topScore);
+      if (winners.length > 1) {
+        els.winnerBanner.innerHTML = `🤝 Боевая ничья! Команды набрали по ${topScore} очк.`;
+      } else {
+        els.winnerBanner.innerHTML = `👑 Победитель: <b>${escapeHtml(ranked[0].name)}</b> — ${ranked[0].score} очк.!`;
+      }
+      els.leaderboardBody.innerHTML = "";
+      ranked.forEach((team, index) => {
+        const percent = team.attempts ? Math.round((team.correct / team.attempts) * 100) : 0;
+        const row = document.createElement("tr");
+        if (team.score === topScore) row.className = "winner-row";
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${escapeHtml(team.name)}</td>
+          <td>${team.score}</td>
+          <td>${percent}%</td>
+        `;
+        els.leaderboardBody.appendChild(row);
+      });
+      const average = Math.round((totalCorrect / questions.length) * 100);
+      els.finalComment.innerHTML = `Всего верных ответов: <b>${totalCorrect} из ${questions.length}</b> (${average}%). ${getFinalMessage(average)}`;
+    }
+
+    function getFinalMessage(percent) {
+      if (percent >= 90) return "Блестяще! Французский двор аплодирует стоя! ⚜️";
+      if (percent >= 70) return "Очень достойно! Вы почти раскрыли все тайны дворца. 🏰";
+      if (percent >= 50) return "Хорошее начало! Ещё немного — и гугеноты с католиками перестанут путаться. 📚";
+      return "История сложная, но вы уже сделали первый смелый шаг. Попробуйте ещё раз! ✨";
+    }
+
+    function resetToStart() {
+      currentIndex = 0;
+      activeTeam = 0;
+      totalCorrect = 0;
+      answered = false;
+      teams = [];
+      els.confetti.innerHTML = "";
+      showScreen(els.startScreen);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>'"]/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        '"': "&quot;"
+      }[ch]));
+    }
+
+    function ensureAudio() {
+      if (!soundOn) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return null;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function tone(freq, duration, type, volume, delay) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const start = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.18, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.03);
+    }
+
+    function playCorrect() {
+      tone(740, .12, "sine", .16, 0);
+      tone(980, .16, "sine", .15, .10);
+    }
+
+    function playWrong() {
+      tone(180, .22, "triangle", .18, 0);
+      tone(120, .18, "triangle", .12, .16);
+    }
+
+    function playFanfare() {
+      tone(523, .16, "sine", .16, 0);
+      tone(659, .16, "sine", .16, .14);
+      tone(784, .18, "sine", .16, .28);
+      tone(1046, .32, "sine", .18, .42);
+    }
+
+    function launchConfetti() {
+      els.confetti.innerHTML = "";
+      const symbols = ["✨", "⭐", "🎉", "⚜️", "🫧", "💖", "🌟", "🎀"];
+      for (let i = 0; i < 70; i++) {
+        const piece = document.createElement("span");
+        piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.animationDelay = `${Math.random() * .9}s`;
+        piece.style.animationDuration = `${2.4 + Math.random() * 2.4}s`;
+        els.confetti.appendChild(piece);
+      }
+      window.setTimeout(() => { els.confetti.innerHTML = ""; }, 5600);
+    }
+
+    els.startBtn.addEventListener("click", startGame);
+    els.restartBtn.addEventListener("click", resetToStart);
+    els.trueBtn.addEventListener("click", () => answerQuestion(true));
+    els.falseBtn.addEventListener("click", () => answerQuestion(false));
+    els.nextBtn.addEventListener("click", nextQuestion);
+    els.soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      els.soundBtn.textContent = soundOn ? "🔊" : "🔇";
+      els.soundBtn.title = soundOn ? "Звук включён" : "Звук выключен";
+      if (soundOn) tone(660, .09, "sine", .08, 0);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (!els.gameScreen.classList.contains("active")) return;
+      if (answered && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        nextQuestion();
+      }
+      if (!answered && (event.key === "1" || event.key.toLowerCase() === "п")) answerQuestion(true);
+      if (!answered && (event.key === "2" || event.key.toLowerCase() === "л")) answerQuestion(false);
+    });
+  </script>
+</body>
+</html>

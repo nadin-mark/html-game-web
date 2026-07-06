@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Нотная грамота — командная игра</title>
+<style>
+  :root{--bg:#fff7df;--ink:#282131;--gold:#ffd66b;--pink:#ff80b7;--blue:#63c7ff;--green:#7ee28a;--violet:#b991ff;}
+  *{box-sizing:border-box} body{margin:0;font-family:Arial, sans-serif;background:linear-gradient(135deg,#fff7df,#e9f8ff 55%,#fff0f8);color:var(--ink);overflow-x:hidden}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);box-shadow:0 4px 16px #0001;padding:10px}
+  h1{margin:6px 0;text-align:center;font-size:clamp(24px,4vw,42px)} .sub{text-align:center;font-weight:700;color:#6b4a88}
+  .scoreboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}.teamCard{border:3px solid #ddd;border-radius:18px;padding:8px;background:white;transition:.25s;box-shadow:0 4px 0 #0001}.teamCard.active{transform:scale(1.03);box-shadow:0 0 0 5px #ffd66b,0 8px 22px #0002}.teamName{font-weight:900}.small{font-size:13px}.bar{height:8px;border-radius:99px;background:#eee;margin-top:5px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#42bd65;transition:.4s}
+  main{max-width:1100px;margin:0 auto;padding:18px}.screen{display:none}.screen.active{display:block}.panel{background:rgba(255,255,255,.92);border-radius:28px;padding:22px;box-shadow:0 10px 30px #0001;border:2px solid #fff}.hero{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}.noteBig{font-size:120px;text-align:center;filter:drop-shadow(0 10px 0 #0001)}
+  button{border:0;border-radius:18px;padding:13px 18px;font-size:18px;font-weight:800;cursor:pointer;background:linear-gradient(180deg,#ffe58b,#ffbf4f);box-shadow:0 5px 0 #d99125;color:#321;transition:.12s}button:hover{transform:translateY(-2px)}button:active{transform:translateY(3px);box-shadow:0 2px 0 #d99125}.btn2{background:linear-gradient(180deg,#abedff,#51bceb);box-shadow:0 5px 0 #2493bd}.btn3{background:linear-gradient(180deg,#ffc5df,#ff78ac);box-shadow:0 5px 0 #c83d78}.btnGood{background:linear-gradient(180deg,#b7ffbf,#55d467);box-shadow:0 5px 0 #2ba43a}.danger{background:linear-gradient(180deg,#ffd0c7,#ff806d);box-shadow:0 5px 0 #c94f3f}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}.inputLine{display:grid;grid-template-columns:1fr 1fr;gap:12px}.teamInput{font-size:20px;padding:14px;border:3px solid #dbc7ff;border-radius:16px;width:100%}.turnBox{text-align:center;font-size:24px;font-weight:900;padding:14px;border-radius:20px;background:#fff4c6;margin-bottom:12px}.waiting{opacity:.55}.taskTitle{font-size:30px;text-align:center;font-weight:900;margin:8px}.taskText{text-align:center;font-size:21px;line-height:1.35}.timer{font-size:22px;font-weight:900;text-align:center}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}.choice{font-size:26px;padding:18px;background:#fff;border:3px solid #8ed7ff;border-radius:20px;box-shadow:0 5px 0 #50a8ce}.choice.correct{background:#b8ffbf;border-color:#43c95b}.choice.wrong{background:#ffd1cd;border-color:#ff695b}.staffWrap{display:flex;justify-content:center;overflow:auto;margin:12px 0}.staffSvg{background:#fff;border-radius:22px;border:3px solid #2221;box-shadow:inset 0 0 0 4px #fff;max-width:100%;touch-action:none}.feedback{text-align:center;min-height:46px;font-size:24px;font-weight:900;color:#7a399e}.traceArea{position:relative;margin:auto;max-width:850px}.canvas{width:100%;height:320px;border-radius:24px;border:3px dashed #bb88e8;background:#fff;touch-action:none;display:block}.traceHint{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;color:rgba(255,128,183,.25);font-size:160px;font-weight:900}.leader{width:100%;border-collapse:collapse;font-size:18px;background:white;border-radius:18px;overflow:hidden}.leader th,.leader td{padding:12px;border-bottom:1px solid #eee;text-align:center}.winner{font-size:42px;text-align:center;font-weight:900;animation:bounce 1s infinite;color:#d94e9a}@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}.badge{display:inline-block;padding:6px 12px;border-radius:999px;background:#fff3b0;font-weight:900}.kids{font-size:58px;text-align:center}.stars{position:fixed;pointer-events:none;inset:0;overflow:hidden;z-index:40}.star{position:absolute;font-size:28px;animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}@media(max-width:760px){.hero,.inputLine{grid-template-columns:1fr}.noteBig{font-size:86px}.taskTitle{font-size:25px}.canvas{height:260px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎼 Нотная грамота: читаем и пишем ноты</h1>
+  <div class="sub">Командная игра для мальчиков и девочек 7 лет</div>
+  <div id="scoreboard" class="scoreboard"></div>
+</header>
+<main>
+<section id="setup" class="screen active">
+  <div class="panel hero">
+    <div>
+      <h2>Настрой команды</h2>
+      <p>Игра учит читать названия нот, находить ноты на нотном стане и обводить нотку пальцем, мышкой или джойстиком.</p>
+      <div class="inputLine">
+        <input class="teamInput" id="t1" value="Скрипичные ключи">
+        <input class="teamInput" id="t2" value="Весёлые нотки">
+        <input class="teamInput" id="t3" value="Музыкальные рыцари">
+        <input class="teamInput" id="t4" value="Принцессы мелодии">
+      </div><br>
+      <div class="row"><button onclick="startGame()">Начать игру</button><button class="btn2" onclick="demoTrace()">Попробовать обводку</button></div>
+    </div>
+    <div><div class="kids">👧🎹👦</div><div class="noteBig">♪</div><p class="taskText"><b>До–ре–ми–фа–соль–ля–си–до</b><br>Нота живёт на линейке или между линейками.</p></div>
+  </div>
+</section>
+<section id="game" class="screen">
+  <div class="panel">
+    <div id="turnBox" class="turnBox"></div>
+    <div class="timer">⏱ Время хода: <span id="time">0</span> сек.</div>
+    <div class="taskTitle" id="taskTitle"></div>
+    <div class="taskText" id="taskText"></div>
+    <div id="taskArea"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="row"><button class="btn2" onclick="hint()">Подсказка</button><button class="btn3" onclick="showAnswer()">Показать ответ</button><button class="danger" onclick="finishGame()">Закончить игру</button></div>
+  </div>
+</section>
+<section id="result" class="screen">
+  <div class="panel">
+    <div id="winner" class="winner"></div>
+    <h2 style="text-align:center">🏆 Таблица лидеров</h2>
+    <div id="leaderboard"></div><br>
+    <div class="row"><button onclick="resetAll()">Новая игра</button><button class="btn2" onclick="scrollToSetup()">Вернуться к вводу команд</button></div>
+  </div>
+</section>
+</main><div class="stars" id="stars"></div>
+<script>
+const colors=['#ff80b7','#63c7ff','#7ee28a','#b991ff'];
+// Правильное расположение нот в скрипичном ключе по образцу.
+// В SVG координата y растёт вниз, поэтому нижние ноты имеют большее значение y.
+// 5 линий стана сверху вниз: 120, 150, 180, 210, 240.
+// до1 — добавочная линейка снизу 270; ре1 — под 1-й нижней линейкой 255;
+// ми1 — нижняя линейка 240; фа1 — между нижней и второй 225;
+// соль1 — вторая линейка снизу 210; ля1 — между второй и третьей 195;
+// си1 — третья линейка 180; до2 — между третьей и четвёртой 165.
+const notes=[
+ {name:'до',pos:270,extra:true,place:'добавочная линейка снизу'},
+ {name:'ре',pos:255,place:'под нижней линейкой'},
+ {name:'ми',pos:240,place:'нижняя линейка'},
+ {name:'фа',pos:225,place:'между нижней и второй линейками'},
+ {name:'соль',pos:210,place:'вторая линейка снизу'},
+ {name:'ля',pos:195,place:'между второй и третьей линейками'},
+ {name:'си',pos:180,place:'третья линейка'},
+ {name:'до',pos:165,top:true,place:'между третьей и четвёртой линейками'}
+];
+const syll=['до','ре','ми','фа','соль','ля','си'];
+let teams=[],active=0,round=0,taskIndex=0,startTime=0,timerInt=null,current=null,answered=false;
+let tasks=[];
+function makeTasks(){
+ tasks=[];
+ // Задания на угадывание идут в проверенном порядке:
+ // 1 — до, 2 — ре, 3 — соль. Ответ всегда берётся из массива notes по позиции ноты.
+ const guessOrder=[0,1,4,2,3,5,6,7];
+ guessOrder.forEach(i=>{let n=notes[i];tasks.push({type:'guess',note:i,answer:n.name,title:'Угадай ноту',text:'Посмотри на нотный стан. Как называется эта нота?'})});
+ ['до','ре','ми','фа','соль','ля','си'].forEach((s,i)=>tasks.push({type:'read',answer:s,title:'Прочитай слог-ноту',text:'Выбери такую же нотку-слог: '+s.toUpperCase()}));
+ [0,1,2,4,5,6,7].forEach(i=>tasks.push({type:'draw',note:i,answer:notes[i].name,title:'Обведи нотку',text:'Проведи пальцем или мышкой по контуру нотки: '+notes[i].name.toUpperCase()}));
+}
+function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+function $(id){return document.getElementById(id)}
+function renderScore(){ $('scoreboard').innerHTML=teams.map((t,i)=>`<div class="teamCard ${i===active&&$('game').classList.contains('active')?'active':'waiting'}" style="border-color:${t.color}"><div class="teamName">${i===active?'👉 ':''}${t.name}</div><div>⭐ ${t.score} очков</div><div class="small">Верно: ${t.right}/${t.tries} · ${percent(t)}%</div><div class="bar"><span style="width:${percent(t)}%;background:${t.color}"></span></div></div>`).join('') }
+function startGame(){teams=[t1.value,t2.value,t3.value,t4.value].filter(x=>x.trim()).map((name,i)=>({name:name.trim(),score:0,right:0,tries:0,color:colors[i%colors.length],time:0})); if(teams.length<2){alert('Нужно минимум 2 команды.');return} active=0;taskIndex=0;makeTasks();show('game');nextTask();}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');renderScore();window.scrollTo({top:0,behavior:'smooth'})}
+function nextTask(){ if(taskIndex>=tasks.length){finishGame();return} answered=false; current=tasks[taskIndex++]; $('feedback').textContent=''; $('taskTitle').textContent=current.title; $('taskText').textContent=current.text; $('turnBox').innerHTML=`Ход команды: <span class="badge" style="background:${teams[active].color}33;border:3px solid ${teams[active].color}">${teams[active].name}</span>. Остальные команды ждут своего хода.`; renderScore(); startTime=Date.now(); clearInterval(timerInt); timerInt=setInterval(()=>$('time').textContent=Math.floor((Date.now()-startTime)/1000),300); renderTask();}
+function renderTask(){let area=$('taskArea'); if(current.type==='guess'){area.innerHTML=`<div class="staffWrap">${staffSVG(current.note,true)}</div><div class="choices">${choicesFor(current.answer).map(c=>`<button class="choice" onclick="answer('${c}',this)">${c}</button>`).join('')}</div>`}
+ if(current.type==='read'){area.innerHTML=`<div class="choices">${choicesFor(current.answer).map(c=>`<button class="choice" onclick="answer('${c}',this)">${noteIcon(c)}<br>${c}</button>`).join('')}</div>`}
+ if(current.type==='draw'){area.innerHTML=`<div class="staffWrap">${staffSVG(current.note,false,true)}</div><div class="traceArea"><canvas id="draw" class="canvas" width="850" height="320"></canvas></div><div class="row"><button class="btnGood" onclick="checkDrawing()">Готово! Проверить обводку</button><button class="btn2" onclick="clearCanvas()">Очистить</button></div>`; initCanvas();}}
+function choicesFor(ans){let a=[ans]; while(a.length<4){let x=syll[Math.floor(Math.random()*syll.length)]; if(!a.includes(x))a.push(x)} return shuffle(a)}
+function answer(val,btn){if(answered)return; answered=true; stopTimer(); teams[active].tries++; let ok=val===current.answer; if(ok){btn.classList.add('correct');good()}else{btn.classList.add('wrong');bad()} setTimeout(passTurn,1300)}
+function checkDrawing(){if(answered)return; answered=true; stopTimer(); teams[active].tries++; let pixels=window.drawPixels||0; if(pixels>450){good('Прекрасная обводка! Нотка ожила!')}else{bad('Нужно провести линию длиннее. Но команда старалась!')} setTimeout(passTurn,1500)}
+function good(msg){teams[active].right++; let sec=Math.max(1,Math.floor((Date.now()-startTime)/1000)); let pts=Math.max(5,25-sec)+10; teams[active].score+=pts; $('feedback').textContent=msg||`Верно! +${pts} очков 🎉`; confetti(); renderScore()}
+function bad(msg){$('feedback').textContent=msg||`Пока нет. Правильный ответ: ${current.answer}. Ход переходит дальше.`; renderScore()}
+function passTurn(){active=(active+1)%teams.length; nextTask()}
+function stopTimer(){clearInterval(timerInt);let sec=Math.floor((Date.now()-startTime)/1000); teams[active].time+=sec; $('time').textContent=sec}
+function hint(){ if(!current)return; const h=current.type==='draw'?'Обводи овал нотки плавно, как маленькое солнышко.':`Правильный ответ начинается так: ${current.answer[0]}...`; $('feedback').textContent='💡 Подсказка: '+h; }
+function showAnswer(){ if(!answered){answered=true;stopTimer();teams[active].tries++;bad('Ответ: '+current.answer);setTimeout(passTurn,1500)} }
+function percent(t){return t.tries?Math.round(t.right/t.tries*100):0}
+function finishGame(){clearInterval(timerInt);show('result');let sorted=[...teams].sort((a,b)=>b.score-a.score||percent(b)-percent(a));$('winner').innerHTML=`🎆 Победила команда «${sorted[0].name}»! 🎆`; $('leaderboard').innerHTML=`<table class="leader"><tr><th>Место</th><th>Команда</th><th>Очки</th><th>Верно</th><th>Процент</th><th>Время</th></tr>${sorted.map((t,i)=>`<tr style="background:${i===0?t.color+'33':'white'}"><td>${i+1}</td><td><b>${t.name}</b></td><td>${t.score}</td><td>${t.right}/${t.tries}</td><td>${percent(t)}%</td><td>${t.time} сек.</td></tr>`).join('')}</table>`;confetti(60)}
+function resetAll(){show('setup');$('scoreboard').innerHTML='';}
+function scrollToSetup(){show('setup')}
+function noteIcon(n){return {'до':'𝅝','ре':'♪','ми':'♫','фа':'♩','соль':'𝅘𝅥','ля':'♬','си':'♭'}[n]||'♪'}
+function staffSVG(noteIndex, labels, pink=false){let n=notes[noteIndex], y=n.pos, x=400; let lines=[120,150,180,210,240].map(v=>`<line x1="80" y1="${v}" x2="720" y2="${v}" stroke="#222" stroke-width="3"/>`).join(''); let extra=n.extra?`<line x1="360" y1="${y}" x2="440" y2="${y}" stroke="#222" stroke-width="3"/>`:''; let lab=labels?`<text x="400" y="35" text-anchor="middle" font-size="28" font-weight="800">?</text>`:''; let noteStroke=pink?'#ff4fa3':'#111'; let noteFill=pink?'rgba(255,128,183,.16)':'white'; return `<svg class="staffSvg" width="800" height="330" viewBox="0 0 800 330"><text x="110" y="230" font-size="145">𝄞</text>${lines}${extra}<ellipse cx="${x}" cy="${y}" rx="26" ry="17" fill="${noteFill}" stroke="${noteStroke}" stroke-width="6" transform="rotate(-15 ${x} ${y})"/>${lab}</svg>`}
+function initCanvas(){const c=$('draw'),ctx=c.getContext('2d');ctx.lineWidth=12;ctx.lineCap='round';ctx.strokeStyle='#ff4fa3';let drawing=false;window.drawPixels=0;function pos(e){const r=c.getBoundingClientRect();let p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)*c.width/r.width,y:(p.clientY-r.top)*c.height/r.height}}function down(e){drawing=true;let p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault()}function move(e){if(!drawing)return;ctx.strokeStyle='#ff4fa3';ctx.lineWidth=12;let p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();window.drawPixels+=8;e.preventDefault()}function up(){drawing=false}c.onmousedown=down;c.onmousemove=move;window.onmouseup=up;c.ontouchstart=down;c.ontouchmove=move;c.ontouchend=up;drawTemplate(ctx);ctx.strokeStyle='#ff4fa3';ctx.lineWidth=12}
+function drawTemplate(ctx){ctx.save();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=4;for(let y of [80,110,140,170,200]){ctx.beginPath();ctx.moveTo(80,y);ctx.lineTo(770,y);ctx.stroke()}let n=notes[current&&current.note!=null?current.note:0];let y=n.pos-40;let x=425;if(n.extra){ctx.beginPath();ctx.moveTo(x-45,y);ctx.lineTo(x+45,y);ctx.stroke()}ctx.translate(x,y);ctx.rotate(-15*Math.PI/180);ctx.beginPath();ctx.ellipse(0,0,32,21,0,0,Math.PI*2);ctx.fillStyle='rgba(255,128,183,.16)';ctx.fill();ctx.strokeStyle='#ff4fa3';ctx.lineWidth=7;ctx.stroke();ctx.restore()}
+function clearCanvas(){let c=$('draw'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);window.drawPixels=0;drawTemplate(ctx);ctx.strokeStyle='#ff4fa3';ctx.lineWidth=12}
+function demoTrace(){show('game');teams=[{name:'Проба',score:0,right:0,tries:0,color:colors[0],time:0},{name:'Ожидание',score:0,right:0,tries:0,color:colors[1],time:0}];active=0;current={type:'draw',note:0,answer:'до',title:'Пробная обводка',text:'Обведи нотку пальцем или мышкой.'};$('turnBox').textContent='Пробная обводка';$('time').textContent='0';renderScore();renderTask()}
+function confetti(n=28){const s=$('stars');for(let i=0;i<n;i++){let el=document.createElement('div');el.className='star';el.textContent=['⭐','🎵','✨','🎶'][Math.floor(Math.random()*4)];el.style.left=Math.random()*100+'vw';el.style.top='-40px';el.style.animationDelay=Math.random()*0.6+'s';s.appendChild(el);setTimeout(()=>el.remove(),2200)}}
+</script>
+</body>
+</html>
